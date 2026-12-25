@@ -1,10 +1,21 @@
-resource "dynatrace_autotag_v2" "sample" {
-  name = "sample"
-  rules_maintained_externally = true
+terraform {
+  required_providers {
+    dynatrace = {
+      source  = "dynatrace-oss/dynatrace"
+      version = "~> 1.110.0"
+    }
+  }
 }
 
-resource "dynatrace_autotag_rules" "sample" {
-  auto_tag_id = dynatrace_autotag_v2.sample.id
+provider "dynatrace" {}
+
+variable "tag_name" {
+  type    = string
+  default = "tf-lab-auto-tag"
+}
+
+resource "dynatrace_autotag_v2" "sample" {
+  name = var.tag_name
 
   rules {
     rule {
@@ -15,4 +26,8 @@ resource "dynatrace_autotag_rules" "sample" {
       value_normalization = "Leave text as-is"
     }
   }
+}
+
+output "auto_tag_id" {
+  value = dynatrace_autotag_v2.sample.id
 }

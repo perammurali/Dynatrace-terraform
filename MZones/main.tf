@@ -85,3 +85,7 @@ resource "dynatrace_management_zone_v2" "app_mz" {
             tag      = "[CONTEXT]${each.key}"
           }
         }
+      }
+    }
+  }
+}

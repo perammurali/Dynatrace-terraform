@@ -9,6 +9,8 @@ terraform {
 
 provider "dynatrace" {}
 
+# Create 5 Management Zones
+
 resource "dynatrace_management_zone_v2" "app_mz" {
   for_each = var.app_host_groups
 
@@ -18,6 +20,8 @@ resource "dynatrace_management_zone_v2" "app_mz" {
   rules {
 
     # Rule 1: Host Group Name
+    # Host -> Process Group
+
     rule {
       type    = "ME"
       enabled = true
@@ -39,6 +43,8 @@ resource "dynatrace_management_zone_v2" "app_mz" {
     }
 
     # Rule 2: Process Group
+    # Process Group -> Host and Service
+
     rule {
       type    = "ME"
       enabled = true
@@ -51,3 +57,31 @@ resource "dynatrace_management_zone_v2" "app_mz" {
 
         attribute_conditions {
           condition {
+            key      = "PROCESS_GROUP_TAGS"
+            operator = "TAG_KEY_EQUALS"
+            tag      = "[CONTEXT]${each.key}"
+          }
+        }
+      }
+    }
+
+    # Rule 3: Service
+    # Service -> Host and Process Group
+
+    rule {
+      type    = "ME"
+      enabled = true
+
+      attribute_rule {
+        entity_type = "SERVICE"
+
+        service_to_host_propagation = true
+        service_to_pgpropagation    = true
+
+        attribute_conditions {
+          condition {
+            key      = "SERVICE_TAGS"
+            operator = "TAG_KEY_EQUALS"
+            tag      = "[CONTEXT]${each.key}"
+          }
+        }
